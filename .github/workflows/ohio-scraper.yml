@@ -1,0 +1,34 @@
+name: Ohio Lottery Scratch-Off Scraper
+
+on:
+  schedule:
+    - cron: '5 10 * * *'   # ~6:05 AM Eastern Time
+  workflow_dispatch:
+
+jobs:
+  run-scraper:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          pip install playwright pandas
+          playwright install chromium --with-deps
+
+      - name: Run the scraper
+        run: python scraper.py
+
+      - name: Upload results
+        uses: actions/upload-artifact@v5
+        with:
+          name: ohio-scratch-results
+          path: ohio_scratch_data/
+          retention-days: 7
